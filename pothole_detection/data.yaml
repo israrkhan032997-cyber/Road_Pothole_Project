@@ -1,0 +1,29 @@
+# data.yaml
+# ---------
+# YOLO dataset configuration for Road Pothole Detection.
+# Used by train.py and Ultralytics YOLO during training and validation.
+#
+# Dataset structure expected:
+#   dataset/
+#     images/
+#       train/   <- training images (80 %)
+#       val/     <- validation images (20 %)
+#     labels/
+#       train/   <- YOLO .txt label files for training
+#       val/     <- YOLO .txt label files for validation
+#
+# Run utils/preprocess.py first to populate these folders.
+
+# Root path for the dataset (relative to the project root where train.py lives)
+path: ./dataset
+
+# Sub-paths for images (labels are inferred automatically by YOLO)
+train: images/train
+val:   images/val
+
+# Number of classes
+nc: 1
+
+# Class names (index → name)
+names:
+  0: pothole
