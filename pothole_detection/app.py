@@ -203,30 +203,35 @@ def load_model():
         Calls st.error / st.info / st.stop if the model file is missing or
         the ultralytics package is not installed.
     """
-    if not MODEL_PATH.exists():
-        st.error(
-            f"Model not found at `{MODEL_PATH}`.\n\n"
-            "Please train the model first."
-        )
-        st.info(
-            "**Setup steps:**\n"
-            "1. Download dataset from Kaggle and place in `raw_dataset/`\n"
-            "2. Run:  `python utils/preprocess.py`\n"
-            "3. Run:  `python train.py`\n"
-            "4. Restart this app."
-        )
-        st.stop()
-
     try:
         from ultralytics import YOLO  # type: ignore
-        model = YOLO(str(MODEL_PATH))
-        return model
     except ImportError:
         st.error(
             "The `ultralytics` package is not installed.\n"
             "Run:  `pip install ultralytics`"
         )
         st.stop()
+    
+    # Try to load fine-tuned model, fallback to pretrained if not found
+    if MODEL_PATH.exists():
+        try:
+            model = YOLO(str(MODEL_PATH))
+            st.success("✅ Using fine-tuned pothole detection model")
+            return model
+        except Exception as exc:
+            st.warning(f"Could not load fine-tuned model: {exc}. Using pretrained model instead.")
+    
+    # Fallback: use pretrained YOLOv8n (will auto-download)
+    try:
+        st.info(
+            "⚠️ Fine-tuned model not found. Using pretrained YOLOv8-nano.\n\n"
+            "For better accuracy, train the model locally:\n"
+            "1. Download dataset from Kaggle\n"
+            "2. Run: `python utils/preprocess.py`\n"
+            "3. Run: `python train.py`"
+        )
+        model = YOLO("yolov8n.pt")  # Auto-downloads pretrained model
+        return model
     except Exception as exc:
         st.error(f"Failed to load model: {exc}")
         st.stop()
