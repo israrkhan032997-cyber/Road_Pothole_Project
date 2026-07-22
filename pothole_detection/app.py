@@ -216,14 +216,14 @@ def load_model():
     if MODEL_PATH.exists():
         try:
             model = YOLO(str(MODEL_PATH))
-            st.success("✅ Using fine-tuned pothole detection model")
             return model
         except Exception as exc:
-            st.warning(f"Could not load fine-tuned model: {exc}. Using pretrained model instead.")
-    
-    # Fallback: use pretrained YOLOv8n (will auto-download)
+            st.warning(f"Could not load fine-tuned model: {exc}.")
+
+    # Fallback: use pretrained YOLOv8n (auto-downloads)
+    # Note: pretrained model detects 80 COCO classes, not potholes specifically
     try:
-        model = YOLO("yolov8n.pt")  # Auto-downloads pretrained model
+        model = YOLO("yolov8n.pt")
         return model
     except Exception as exc:
         st.error(f"Failed to load model: {exc}")
