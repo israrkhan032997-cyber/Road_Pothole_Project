@@ -294,3 +294,8 @@ Display Annotated Result + Metrics
 ---
 
 *Built with ❤️ using Python, YOLOv8, and Streamlit.*
+
+## Road Pothole Detection App
+https://israrkhan032997-cyber-road-pothole-project.streamlit.app/
+
+🛣️ Smart Road Pothole Detection — Upload a road image to automatically detect potholes using a YOLOv8 AI model, helping identify damaged road surfaces quickly and accurately.
