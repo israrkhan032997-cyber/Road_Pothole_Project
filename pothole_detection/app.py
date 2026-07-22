@@ -223,13 +223,6 @@ def load_model():
     
     # Fallback: use pretrained YOLOv8n (will auto-download)
     try:
-        st.info(
-            "⚠️ Fine-tuned model not found. Using pretrained YOLOv8-nano.\n\n"
-            "For better accuracy, train the model locally:\n"
-            "1. Download dataset from Kaggle\n"
-            "2. Run: `python utils/preprocess.py`\n"
-            "3. Run: `python train.py`"
-        )
         model = YOLO("yolov8n.pt")  # Auto-downloads pretrained model
         return model
     except Exception as exc:
