@@ -217,35 +217,35 @@ def overlay_stats(image: np.ndarray, summary: dict) -> np.ndarray:
     output:  np.ndarray = image.copy()
 
     # ---- Prepare text lines ----
-    total:   int   = summary.get("total_potholes", 0)
+    total:    int   = summary.get("total_potholes", 0)
     avg_conf: float = summary.get("avg_confidence", 0.0)
     max_conf: float = summary.get("max_confidence", 0.0)
 
     lines: list[tuple[str, str, tuple[int, int, int]]] = [
-        # (key_text, value_text, value_colour)
         ("Potholes :",  str(total),                 STAT_VALUE_COLOR  if total > 0 else STAT_VALUE_NORMAL),
         ("Avg Conf :",  f"{avg_conf * 100:.1f}%",   STAT_VALUE_NORMAL),
         ("Max Conf :",  f"{max_conf * 100:.1f}%",   STAT_VALUE_NORMAL),
     ]
 
     # ---- Calculate panel dimensions ----
-    key_font_scale:   float = 0.50
-    value_font_scale: float = 0.55
     panel_width:  int = 200
     panel_height: int = PANEL_PADDING * 2 + len(lines) * PANEL_LINE_H
 
+    # ---- Panel top-left and bottom-right corners ----
+    x1: int = PANEL_PADDING // 2
+    y1: int = PANEL_PADDING // 2
+    x2: int = x1 + panel_width
+    y2: int = y1 + panel_height
+
     # ---- Draw semi-transparent background ----
-    cv2.rectangle(
-        overlay,
-        (PANEL_PADDING // 2, PANEL_PADDING // 2),
-        (PANEL_PADDING // 2 + panel_width, PANEL_PADDING // 2 + panel_height),
-        PANEL_COLOR,
-        cv2.FILLED,
-    )
+    cv2.rectangle(overlay, (x1, y1), (x2, y2), PANEL_COLOR, cv2.FILLED)
     # Blend the overlay with the output image
     cv2.addWeighted(overlay, PANEL_ALPHA, output, 1 - PANEL_ALPHA, 0, output)
 
     # ---- Draw text lines ----
+    key_font_scale:   float = 0.50
+    value_font_scale: float = 0.55
+
     for i, (key_text, value_text, value_colour) in enumerate(lines):
         text_y: int = PANEL_PADDING + (i + 1) * PANEL_LINE_H
 
@@ -261,8 +261,10 @@ def overlay_stats(image: np.ndarray, summary: dict) -> np.ndarray:
             cv2.LINE_AA,
         )
 
+        # Measure key text width to position value correctly
+        (key_text_w, _), _ = cv2.getTextSize(key_text, FONT, key_font_scale, FONT_THICKNESS)
+
         # Value (e.g. "3" or "82.5%")
-        key_text_w, _ = cv2.getTextSize(key_text, FONT, key_font_scale, FONT_THICKNESS)[0:2]
         cv2.putText(
             output,
             value_text,
